@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fodinha">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#F2F1EC">
+<title>Fodinha — Marcador</title>
+<style>
+:root{--bg:#F2F1EC;--card:#FFFFFF;--ink:#1A1A1A;--mute:#6B6A66;--red:#C8102E;--redink:#FFFFFF;--line:#DAD8D0;--ok:#1F7A3E;--bad:#C8102E;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--card:#202020;--ink:#F1EFE9;--mute:#A09E97;--red:#E5233F;--line:#383838;--ok:#4CC27A;--bad:#FF5A6E}}
+:root[data-theme="dark"]{--bg:#141414;--card:#202020;--ink:#F1EFE9;--mute:#A09E97;--red:#E5233F;--line:#383838;--ok:#4CC27A;--bad:#FF5A6E}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Georgia,"Times New Roman",serif}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+h1{margin:0 0 2px;font-size:28px;letter-spacing:.5px;color:var(--red)}
+h2{margin:0 0 8px;font-size:18px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row>.grow{flex:1;min-width:0}
+input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=number]{width:76px;text-align:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.p{background:var(--red);color:var(--redink);border-color:var(--red);font-weight:bold}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bids{display:flex;flex-wrap:wrap;gap:6px}
+.bids button{min-width:44px;padding:8px 0}
+.bids button.on{background:var(--red);color:var(--redink);border-color:var(--red);font-weight:bold}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 10px;font-size:14px}
+.chip.dead{opacity:.45;text-decoration:line-through}
+.chip b{color:var(--red)}
+.tag{background:var(--red);color:var(--redink);border-radius:4px;padding:1px 6px;font-size:13px}
+.who{font-weight:bold;margin-bottom:6px}
+.who small{color:var(--mute);font-weight:normal}
+.step{display:flex;align-items:center;gap:10px}
+.step span{min-width:28px;text-align:center;font-size:20px;font-weight:bold}
+.msg{padding:8px 10px;border-radius:6px;margin:8px 0;font-size:14px;border:1px solid var(--line)}
+.msg.bad{color:var(--bad);border-color:var(--bad)}.msg.ok{color:var(--ok);border-color:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts .p{flex:1}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.l{color:var(--bad)}
+label.sw{display:flex;gap:8px;align-items:center;font-size:15px}
+label.sw input{width:20px;height:20px;accent-color:var(--red)}
+summary{cursor:pointer;font-weight:bold;margin-bottom:8px}
+.win{font-size:22px;color:var(--red);font-weight:bold}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);color:var(--ink);text-align:center;font:bold 11px/1 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;padding:8px 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+</style>
+</head>
+<body>
+<header class="bar">by Tolazzi</header>
+<main id="app"></main>
+<script>
+const KEY='fofinha-v1';
+const fresh=()=>({phase:'setup',players:[{n:'',l:5},{n:'',l:5},{n:'',l:5}],emb:true,zig:false,diff:true,dir:1,d0:0,round:1,dealer:0,cards:1,bids:{},made:{},hist:[],tie:[]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=i=>esc(S.players[i].n||('Jogador '+(i+1)));
+const alive=()=>S.players.map((p,i)=>i).filter(i=>S.players[i].l>0);
+const order=()=>{const n=S.players.length,o=[];for(let k=1;k<=n;k++){const i=(S.dealer+k)%n;if(S.players[i].l>0)o.push(i)}return o};
+const nextAlive=from=>{const n=S.players.length;for(let k=1;k<=n;k++){const i=(from+k)%n;if(S.players[i].l>0)return i}return from};
+const maxC=()=>Math.max(1,Math.floor(39/alive().length));
+function cardsFor(){const m=maxC();
+ if(!S.zig){S.dir=1;return Math.max(1,Math.min(S.round,m))}
+ if(S.round===1){S.dir=1;return 1}
+ let d=S.dir||1,c=S.cards+d;
+ if(d===1&&c>m){if(S.cards===m){c=Math.max(1,m-1);d=-1}else c=m}
+ if(d===-1){if(c<1){c=Math.min(2,m);d=1}else c=Math.min(c,m)}
+ S.dir=d;return c}
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function forbidden(){const o=order(),last=o[o.length-1];if(o.slice(0,-1).some(i=>S.bids[i]===undefined))return null;
+ return S.cards-sum(Object.fromEntries(o.slice(0,-1).map(i=>[i,S.bids[i]])))}
+function startRound(){S.cards=cardsFor();S.bids={};S.made={};S.phase='bid';save();render()}
+function addP(){S.players.push({n:'',l:S.players[0]?S.players[0].l:5});render()}
+function delP(i){if(S.players.length>2){S.players.splice(i,1);if(S.d0>=S.players.length)S.d0=0;render()}}
+function allLives(v){v=Math.max(1,+v||1);S.players.forEach(p=>p.l=v);render()}
+function begin(){S.players.forEach(p=>{p.l=Math.max(1,+p.l||1);p.s=p.l;p.n=p.n.trim()});
+ S.round=1;S.hist=[];S.tie=[];S.dealer=+S.d0;startRound()}
+function bid(i,v){S.bids[i]=v;const o=order(),last=o[o.length-1],f=forbidden();
+ if(f!==null&&S.bids[last]===f)delete S.bids[last];save();render()}
+function toPlay(){S.made={};order().forEach(i=>S.made[i]=0);S.phase='play';save();render()}
+function made(i,d){S.made[i]=Math.max(0,Math.min(S.cards,S.made[i]+d));save();render()}
+function okSum(){const t=sum(S.made);return S.emb?t<=S.cards:t===S.cards}
+function closeRound(){if(!okSum())return;const before=S.players.map(p=>p.l),o=order();
+ o.forEach(i=>{const e=Math.abs(S.bids[i]-S.made[i]);S.players[i].l=Math.max(0,S.players[i].l-(S.diff===false?(e?1:0):e))});
+ S.hist.push({r:S.round,c:S.cards,dir:S.dir,dealer:S.dealer,bids:{...S.bids},made:{...S.made},before,after:S.players.map(p=>p.l)});
+ const al=alive();
+ if(al.length<=1){S.phase='over';S.tie=al.length?al:o}
+ else{S.round++;S.dealer=nextAlive(S.dealer);startRound();return}
+ save();render()}
+function undo(){const h=S.hist.pop();if(!h)return;S.players.forEach((p,i)=>p.l=h.before[i]);
+ S.round=h.r;S.cards=h.c;S.dir=h.dir||1;S.dealer=h.dealer;S.bids=h.bids;S.made=h.made;S.phase='play';S.tie=[];save();render()}
+let ask=false;
+function wipe(){ask=false;const p=S.players.map(x=>({n:x.n,l:x.s||x.l})),k={emb:S.emb,zig:S.zig,diff:S.diff};S=Object.assign(fresh(),k);S.players=p;save();render()}
+function reset(){if(!ask){ask=true;render();setTimeout(()=>{if(ask){ask=false;render()}},4000);return}wipe()}
+function setup(){
+ return `<h1>Fodinha</h1><p class="sub">Marcador de partida: nomes, vidas, palpites e rodadas.</p>
+ <div class="card"><h2>Jogadores</h2>
+ ${S.players.map((p,i)=>`<div class="row"><div class="grow"><input type="text" aria-label="Nome do jogador ${i+1}" placeholder="Jogador ${i+1}" value="${esc(p.n)}" oninput="S.players[${i}].n=this.value;save()"></div>
+ <input type="number" min="1" aria-label="Vidas" value="${p.l}" oninput="S.players[${i}].l=+this.value;save()">
+ <button aria-label="Remover jogador" onclick="delP(${i})" ${S.players.length<3?'disabled':''}>✕</button></div>`).join('')}
+ <div class="acts"><button onclick="addP()">Adicionar jogador</button>
+ <button onclick="allLives(S.players[0].l)">Copiar vidas do 1º para todos</button></div></div>
+ <div class="card"><h2>Regras da mesa</h2>
+ <label class="sw"><input type="checkbox" ${S.emb?'checked':''} onchange="S.emb=this.checked;save()">Embuchado: cartas iguais se anulam e a vaza não conta para ninguém</label>
+ <p class="sub" style="margin:8px 0 12px">Desligado: toda vaza tem um vencedor, então as vazas somam sempre o número de cartas.</p>
+ <label class="sw" style="margin-bottom:10px"><input type="checkbox" ${S.diff!==false?'checked':''} onchange="S.diff=this.checked;save()">Perde vidas pela diferença do palpite (desligado: perde só 1 vida ao errar)</label>
+ <label class="sw"><input type="checkbox" ${S.zig?'checked':''} onchange="S.zig=this.checked;save()">Vai e volta: ao chegar no máximo de cartas, desce até 1 e sobe de novo</label>
+ <p class="sub" style="margin:8px 0 12px">Desligado: fica no máximo até o fim. Fixas: começa com 1 carta (na testa) e sobe sem reiniciar quando alguém sai; o último a palpitar não fecha a soma; baralho de 40 cartas. O máximo por jogador sempre usa os sobreviventes.</p>
+ <div class="who">Quem dá as cartas na 1ª rodada</div>
+ <select aria-label="Primeiro carteador" onchange="S.d0=+this.value;save()">${S.players.map((p,i)=>`<option value="${i}" ${S.d0==i?'selected':''}>${esc(p.n||'Jogador '+(i+1))}</option>`).join('')}</select></div>
+ <button class="p" style="width:100%" onclick="begin()">Começar partida</button>`}
+function board(){
+ if(!S.hist.length)return '';const P=S.players;
+ return `<div class="card"><details open><summary>Histórico das rodadas</summary><div class="tw"><table>
+ <tr><th>Rod.</th>${P.map((p,i)=>`<th>${nm(i)}</th>`).join('')}</tr>
+ ${S.hist.map(h=>`<tr><td>${h.r} · ${h.c}c</td>${P.map((p,i)=>h.before[i]>0?`<td>${h.bids[i]}/${h.made[i]} ${h.before[i]-h.after[i]?`<span class="l">−${h.before[i]-h.after[i]}</span>`:'✓'}</td>`:'<td>—</td>').join('')}</tr>`).join('')}
+ <tr><td><b>Vidas</b></td>${P.map(p=>`<td><b>${p.l}</b></td>`).join('')}</tr></table></div>
+ <p class="sub" style="margin:8px 0 0">Cada célula: palpite/feitas e vidas perdidas. “c” = cartas na rodada.</p></details></div>`}
+function game(){
+ const P=S.players,strip=`<div class="pl">${P.map((p,i)=>`<span class="chip ${p.l<=0?'dead':''}">${nm(i)} <b>♥ ${p.l}</b></span>`).join('')}</div>`;
+ let top=`<h1>Fodinha</h1>`,body='';
+ if(S.phase==='over'){
+  const w=S.tie,rank=P.map((p,i)=>i).sort((a,b)=>P[b].l-P[a].l);
+  body=`<div class="card"><div class="win">${w.length>1?'Empate entre '+w.map(nm).join(' e '):'Vencedor: '+nm(w[0])}</div>
+  <p class="sub">${w.length>1?'Todos os que restavam foram eliminados na mesma rodada. Joguem uma rodada extra de 1 carta para desempatar.':'Último jogador com vidas na mesa.'}</p>
+  ${rank.map(i=>`<div class="row"><div class="grow">${nm(i)}</div><b>♥ ${P[i].l}</b></div>`).join('')}</div>`;
+  return top+strip+body+board()+`<div class="acts"><button onclick="undo()">Corrigir última rodada</button><button class="p" onclick="wipe()">Nova partida</button></div>`}
+ const o=order(),head=`<div class="card"><b>Rodada ${S.round}</b> · ${S.cards} carta${S.cards>1?'s':''} ${S.cards==1?'<span class="tag">na testa</span>':''}<br>
+ <span class="sub">Dá as cartas: ${nm(S.dealer)} · Palpita primeiro: ${nm(o[0])} · Máx. por mão: ${maxC()}${S.zig&&S.round>1?(S.dir<0?' · descendo':' · subindo'):''}</span>
+ ${S.cards==1?'<br><span class="sub">Cada um vê a carta dos outros, mas não a própria.</span>':''}
+ <label class="sw" style="margin-top:8px"><input type="checkbox" ${S.emb?'checked':''} onchange="S.emb=this.checked;save();render()">Embuchado</label>
+ <label class="sw" style="margin-top:6px"><input type="checkbox" ${S.zig?'checked':''} onchange="S.zig=this.checked;save();render()">Vai e volta</label>
+ <label class="sw" style="margin-top:6px"><input type="checkbox" ${S.diff!==false?'checked':''} onchange="S.diff=this.checked;save();render()">Perde pela diferença</label></div>`;
+ if(S.phase==='bid'){
+  const f=forbidden(),last=o[o.length-1];
+  body=o.map(i=>{const isL=i===last,lock=isL&&f===null;
+   return `<div class="card"><div class="who">${nm(i)} ${i===S.dealer?'<small>(dá as cartas)</small>':''}</div>
+   <div class="bids">${Array.from({length:S.cards+1},(_,v)=>`<button class="${S.bids[i]===v?'on':''}" ${(lock||(isL&&f===v))?'disabled':''} onclick="bid(${i},${v})">${v}</button>`).join('')}</div>
+   ${isL?`<p class="sub" style="margin:8px 0 0">${f===null?'Libera depois dos outros palpitarem.':(f>=0&&f<=S.cards?'Não pode palpitar '+f+' (fecharia a soma).':'')}</p>`:''}</div>`}).join('')
+  +`<div class="acts"><button onclick="undo()" ${S.hist.length?'':'disabled'}>Desfazer rodada anterior</button><button class="p" onclick="toPlay()" ${o.every(i=>S.bids[i]!==undefined)?'':'disabled'}>Confirmar palpites</button></div>`}
+ else{
+  const t=sum(S.made),ok=okSum();
+  body=o.map(i=>`<div class="card"><div class="row"><div class="grow"><div class="who">${nm(i)}</div><span class="sub">Palpitou ${S.bids[i]}</span></div>
+   <div class="step"><button aria-label="Menos uma vaza" onclick="made(${i},-1)">−</button><span>${S.made[i]}</span><button aria-label="Mais uma vaza" onclick="made(${i},1)">+</button></div></div></div>`).join('')
+  +`<div class="msg ${ok?'ok':'bad'}">Vazas feitas: ${t} de ${S.cards}. ${ok?(t<S.cards?'Sobraram '+(S.cards-t)+' embuchada(s).':'Confere.'):(S.emb?'Passou do total de cartas.':'Com embuchado desligado, as vazas precisam somar '+S.cards+'.')}</div>
+  <div class="acts"><button onclick="S.phase='bid';save();render()">Voltar aos palpites</button><button class="p" onclick="closeRound()" ${ok?'':'disabled'}>Fechar rodada</button></div>`}
+ return top+strip+head+body+board()+`<div class="acts" style="margin-top:12px"><button onclick="undo()" ${S.hist.length&&S.phase==='bid'?'':'hidden'}>Corrigir última rodada</button><button onclick="reset()" ${ask?'class="p"':''}>${ask?'Toque de novo para apagar a partida':'Reiniciar partida'}</button></div>`}
+function render(){document.getElementById('app').innerHTML=S.phase==='setup'?setup():game()}
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
